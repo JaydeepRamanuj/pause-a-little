@@ -95,15 +95,6 @@ export const NextIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const TanpuraIcon = (p: IconProps) => (
-  <Svg {...p} strokeWidth={1.5}>
-    <path d="M12 2.5v10" />
-    <ellipse cx="12" cy="17" rx="5" ry="4.5" />
-    <path d="M10 3.5h4M10.5 13h3" />
-    <path d="M9.5 9v3.5M14.5 9v3.5" opacity=".5" />
-  </Svg>
-);
-
 export const ListIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M4 6h12M4 11h12M4 16h7" />

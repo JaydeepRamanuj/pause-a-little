@@ -59,8 +59,9 @@
 @utility glass {
   background: var(--glass);
   border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 22%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
 }
 
 @layer base {
@@ -109,31 +110,44 @@
   input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
-    height: 3px;
-    border-radius: 3px;
+    height: 4px;
+    border-radius: 999px;
     background: var(--track);
     outline: none;
+    cursor: pointer;
   }
 
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
     border-radius: 50%;
     background: var(--ink);
-    opacity: 0.75;
+    border: 2px solid var(--bg);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
     cursor: pointer;
-    border: none;
+    transition: transform 0.2s var(--ease-soft);
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover,
+  input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.16);
   }
 
   input[type="range"]::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
     border-radius: 50%;
     background: var(--ink);
-    opacity: 0.75;
+    border: 2px solid var(--bg);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
     cursor: pointer;
-    border: none;
+    transition: transform 0.2s var(--ease-soft);
+  }
+
+  input[type="range"]::-moz-range-thumb:hover,
+  input[type="range"]:active::-moz-range-thumb {
+    transform: scale(1.16);
   }
 
   input[type="number"] {
@@ -159,18 +173,7 @@
 
 /* The whole mandala also turns, very slowly, on top of its rings. */
 .m-body {
-  animation: spin 600s linear infinite;
-}
-
-/* One slow bloom when a session finishes. */
-.m-bloom {
-  animation: m-bloom 7s ease-out 1;
-}
-
-@keyframes m-bloom {
-  0% { transform: scale(1); filter: brightness(1); }
-  35% { transform: scale(1.12); filter: brightness(1.8); }
-  100% { transform: scale(1); filter: brightness(1); }
+  animation: spin 620s linear infinite;
 }
 
 /* Petals breathe in and out, each a little out of step with the next. */
@@ -180,32 +183,69 @@
   animation: m-breathe 9s ease-in-out infinite;
 }
 
-/* Eyes on the peacock feathers brighten and fade. */
+/* Delicate angular sway for peacock plumes and hanging motifs. */
+.m-sway {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: m-sway 14s ease-in-out infinite;
+}
+
+/* Eyes on the peacock feathers and stars brighten and fade. */
 .m-shimmer {
-  animation: m-shimmer 6s ease-in-out infinite;
+  animation: m-shimmer 6.5s ease-in-out infinite;
 }
 
 /* A soft pulse for the centre and the dots. */
 .m-pulse {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: m-breathe 5s ease-in-out infinite;
+  animation: m-breathe 5.4s ease-in-out infinite;
 }
 
-/* Rangoli stars draw themselves, then rub out, over a long cycle. */
+/* Rangoli, kolam and alpona lines draw themselves, then dissolve, over a long cycle. */
 .m-draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: m-draw 16s ease-in-out infinite alternate;
+  animation: m-draw 18s ease-in-out infinite alternate;
+}
+
+/* Static crisp thumbnail mode for the mandala picker and top bar icon. */
+.m-thumb svg * {
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+  vector-effect: non-scaling-stroke;
+}
+
+.m-thumb svg path,
+.m-thumb svg circle,
+.m-thumb svg ellipse,
+.m-thumb svg polygon,
+.m-thumb svg rect,
+.m-thumb svg line {
+  stroke-width: 1px !important;
+}
+
+.m-thumb-sm svg path,
+.m-thumb-sm svg circle,
+.m-thumb-sm svg ellipse,
+.m-thumb-sm svg polygon,
+.m-thumb-sm svg rect,
+.m-thumb-sm svg line {
+  stroke-width: 0.9px !important;
 }
 
 @keyframes m-breathe {
-  0%, 100% { transform: scale(0.97); opacity: 0.7; }
+  0%, 100% { transform: scale(0.965); opacity: 0.72; }
   50% { transform: scale(1.04); opacity: 1; }
 }
 
+@keyframes m-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+
 @keyframes m-shimmer {
-  0%, 100% { opacity: 0.35; }
+  0%, 100% { opacity: 0.42; }
   50% { opacity: 1; }
 }
 
@@ -224,8 +264,8 @@
 @media (prefers-reduced-motion: reduce) {
   .m-ring,
   .m-body,
-  .m-bloom,
   .m-breathe,
+  .m-sway,
   .m-shimmer,
   .m-pulse,
   .animate-breathe {

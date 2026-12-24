@@ -21,7 +21,7 @@ src/
   App.tsx                  the page: keyboard shortcuts, the palette, the toast
   app/session.ts           re-exports the controller parts below, plus boot()
   app/timer.ts             the focus timer (start, pause, reset, finish) and session logging
-  app/sound.ts             tracks, music queue, ambient, tanpura, volumes
+  app/sound.ts             tracks, music queue, ambient, volumes
   app/words.ts             the lines, languages and personal lines
   app/stats.ts             the session log in localStorage and the totals
   app/ui.ts                toasts, zen, clean screen, settings sheet, look settings
@@ -30,7 +30,7 @@ src/
   audio/
     context.ts             the single AudioContext both sound engines share
     ambient.ts             generative moods (pads, bells, rain, ocean)
-    music.ts               your audio files, YouTube, tanpura drone, raag bell
+    music.ts               your audio files, YouTube, raag bell
   components/              Scene (background), TopBar, Focus (the timer card),
                            Dock (sound bar), Words (motivation corner), Sheet, YouTubeCard
   data/
@@ -63,7 +63,6 @@ Add `time: 'dawn' | 'day' | 'dusk' | 'night'` to have a track marked "suits now"
 | M | sound on / off |
 | P | next colour palette |
 | N | next mood (ambient) or next track (music) |
-| D | tanpura drone on / off |
 | L | open / close the settings |
 | H | history page on / off |
 | X | clean screen on / off |
@@ -75,7 +74,7 @@ Add `time: 'dawn' | 'day' | 'dusk' | 'night'` to have a track marked "suits now"
 
 Focus (25 min by default, set with the chips on the timer), then a short break (5 min), with a long break (15 min) every 4th round. Dots under the time show how far through the cycle you are. All of it is in Settings → *Focus & breaks*: break lengths, how often the long break comes, and an off switch for a single plain timer.
 
-- **Breaks look and sound different:** a softer sage palette and dial colour, and a lighter sound (the tanpura alone in Raag, an open ambient mood otherwise).
+- **Breaks look and sound different:** a softer sage palette and dial colour, and a lighter open ambient sound.
 - **Guided breathing** on breaks: Box 4-4-4-4, 4-7-8 or Slow (4 in, 6 out), or off. The disc behind the time and the mandala grow and shrink with the breath, with *Breathe in / Hold / Breathe out* text. With reduced motion only the text changes.
 - **Look-back** after a focus session: one to three dots (Scattered / Steady / Deep) and an optional note, saved on the session in `drift:sessions` (`feel`, `note`). Skippable.
 - **Start next automatically** begins the next block by itself (it waits a little longer if the look-back is showing). *Skip break* (or B) goes straight back to focus.
@@ -90,7 +89,7 @@ Focus (25 min by default, set with the chips on the timer), then a short break (
 
 ## Sound extras
 
-- **Sound layers** (Settings → Sound layers): rain, ocean, bells, pads and tanpura, each with its own volume (zero = off). They play under whatever source is chosen, a little softer on breaks. Moving a slider while idle plays a short taste. Saved as `drift:layers` and included in the export.
+- **Sound layers** (Settings → Sound layers): rain, ocean, bells and pads, each with its own volume (zero = off). They play under whatever source is chosen, a little softer on breaks. Moving a slider while idle plays a short taste. Saved as `drift:layers` and included in the export.
 - **Sleep timer** (Settings → Sleep timer): 15, 30 or 60 minutes. It starts your sound (no focus session needed) and fades it out over the last 90 seconds; tap the chip again to cancel. Not remembered after a reload.
 - **Raag details:** a raag track whose title names a known raag (Bhairavi, Bhairav, Yaman, Todi, Malkauns and more, in `src/data/raags.ts`) shows its thaat, hour and mood in the playlist, on the now-playing card and in Settings → About this raag.
 

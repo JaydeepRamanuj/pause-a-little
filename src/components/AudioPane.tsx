@@ -41,26 +41,27 @@ export function AudioPane() {
         role="dialog"
         aria-modal="true"
         aria-label="Audio"
+        aria-hidden={!open}
+        inert={!open}
         initial={false}
         animate={{ opacity: open ? 1 : 0, y: open ? 0 : 12 }}
-        transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
         style={{ pointerEvents: open ? 'auto' : 'none' }}
         // just above the audio card, which sits 16px from the bottom
-        className="themed-scroll fixed bottom-[88px] left-1/2 z-10 flex max-h-[calc(100dvh_-_200px)] w-[min(460px,calc(100vw_-_24px))] -translate-x-1/2 flex-col overflow-hidden rounded-3xl border border-glass-border sheet-surface shadow-[0_20px_60px_rgba(0,0,0,.18)] backdrop-blur-[24px] backdrop-saturate-[1.3]"
+        className="fixed bottom-[88px] left-1/2 z-10 flex max-h-[calc(100dvh_-_190px)] w-[min(480px,calc(100vw_-_24px))] -translate-x-1/2 flex-col overflow-hidden rounded-3xl border border-glass-border sheet-surface shadow-[0_24px_64px_rgba(0,0,0,.18)] backdrop-blur-[24px] backdrop-saturate-[1.3]"
       >
-        <div className="themed-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4">
-          <div className="flex items-center justify-between">
-            <h2 className="m-0 font-display text-[20px] font-normal">{SOURCE_TITLE[source]}</h2>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={() => setSongsPanel(false)}
-              className="glass grid size-8 place-items-center rounded-full hover:bg-glass-strong"
-            >
-              <CloseIcon className="size-4" />
-            </button>
-          </div>
-
+        <div className="flex shrink-0 items-center justify-between border-b border-glass-border/40 px-4 pb-3 pt-4">
+          <h2 className="m-0 font-display text-[20px] font-normal">{SOURCE_TITLE[source]}</h2>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => setSongsPanel(false)}
+            className="glass grid size-8 place-items-center rounded-full transition-colors hover:bg-glass-strong"
+          >
+            <CloseIcon className="size-4" />
+          </button>
+        </div>
+        <div className="themed-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-3">
           {source === 'ambient' ? (
             <MoodGrid />
           ) : (
@@ -185,7 +186,7 @@ function Row({ title, sub, right, active, playing, onClick, onRemove }: {
       )}
     >
       <span className="flex h-4 w-5 flex-none items-center justify-center">
-        {active ? <Waves playing={playing} /> : null}
+        {active ? <Waves playing={playing} /> : <span className="size-1.5 rounded-full bg-ink-soft/35" aria-hidden="true" />}
       </span>
       <span className="min-w-0 flex-1">
         <b className="block truncate text-sm font-normal">{title}</b>
@@ -326,18 +327,20 @@ const fmtStart = (sec: number) => {
 
 function MoodGrid() {
   const mood = useStore(s => s.mood);
+  const odd = MOODS.length % 2 === 1;
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
-        {MOODS.map(m => (
+      <div className="grid grid-cols-2 gap-2">
+        {MOODS.map((m, i) => (
           <button
             key={m.id}
             type="button"
             onClick={() => setMood(m.id, true)}
             aria-pressed={m.id === mood}
             className={cn(
-              'rounded-2xl p-3 text-left transition-colors duration-300',
-              m.id === mood ? 'bg-ink text-bg' : 'glass hover:bg-glass-strong',
+              'rounded-2xl p-3 text-left transition-[background,transform] duration-300 active:scale-[.98]',
+              odd && i === MOODS.length - 1 && 'col-span-2',
+              m.id === mood ? 'bg-ink text-bg shadow-[0_4px_16px_rgba(0,0,0,.12)]' : 'glass hover:bg-glass-strong',
             )}
           >
             <b className="mb-[3px] block text-sm font-medium">{m.name}</b>
@@ -346,7 +349,7 @@ function MoodGrid() {
         ))}
       </div>
       <p className="mx-0.5 mt-3 text-[11.5px] leading-relaxed text-ink-soft">
-        Tap a sound to hear a short preview. Everything is composed live in your browser, so it never repeats. Your name and lines stay on this device only.
+        Tap a mood to hear a short preview. Everything is composed live in your browser, so it never repeats.
       </p>
     </>
   );

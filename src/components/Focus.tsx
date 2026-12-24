@@ -58,25 +58,25 @@ export function Focus({ palette }: { palette: Palette }) {
         className={cn('ui pointer-events-auto flex flex-col items-center transition-opacity duration-700', !shown && 'pointer-events-none hidden')}
       >
         {palette.raag && (
-          <p className="mb-3 text-center text-[12px] uppercase tracking-[.22em] text-ink-soft" style={{ lineHeight: 1.8 }}>
+          <p className="mb-7 text-center text-[11.5px] uppercase tracking-[.22em] text-ink-soft max-[560px]:mb-6" style={{ lineHeight: 1.7 }}>
             <span className="font-display text-[15px] normal-case tracking-normal text-accent">{p.hi}</span>
             {' · '}{p.en}{' · '}{p.ragas}
           </p>
         )}
 
-        <div className="relative grid aspect-square w-[min(80vw,380px,max(220px,calc(100dvh_-_440px)))] place-items-center">
+        <div className="relative grid aspect-square w-[min(76vw,360px,max(216px,calc(100dvh_-_460px)))] place-items-center">
           {goal > 0 && (
             <svg
               viewBox="0 0 100 100" role="img" aria-label={`${todayMin} of ${goal} minutes of today's goal`}
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[114%] w-[114%] -translate-x-1/2 -translate-y-1/2 -rotate-90"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[112%] w-[112%] -translate-x-1/2 -translate-y-1/2 -rotate-90"
             >
               <title>{`Today: ${todayMin} of ${goal} min`}</title>
-              <circle cx="50" cy="50" r="48.6" fill="none" strokeWidth={0.7} style={{ stroke: 'var(--track)', opacity: 0.55 }} />
+              <circle cx="50" cy="50" r="48.6" fill="none" strokeWidth={0.65} style={{ stroke: 'var(--track)', opacity: 0.55 }} />
               <circle
-                cx="50" cy="50" r="48.6" fill="none" strokeWidth={0.9} strokeLinecap="round"
+                cx="50" cy="50" r="48.6" fill="none" strokeWidth={0.95} strokeLinecap="round"
                 style={{
                   stroke: 'var(--accent)',
-                  opacity: goalFrac >= 1 ? 0.85 : 0.5,
+                  opacity: goalFrac >= 1 ? 0.9 : 0.55,
                   strokeDasharray: 2 * Math.PI * 48.6,
                   strokeDashoffset: 2 * Math.PI * 48.6 * (1 - goalFrac),
                   transition: 'stroke-dashoffset 1.2s ease',
@@ -86,17 +86,17 @@ export function Focus({ palette }: { palette: Palette }) {
           )}
           {guide && <Breathing id={guide} onKind={setBreathKind} />}
           <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 h-full w-full -rotate-90">
-            <circle cx="50" cy="50" r="45" style={{ fill: 'var(--glass)', opacity: 0.55 }} />
+            <circle cx="50" cy="50" r="45" style={{ fill: 'var(--glass)', opacity: 0.6 }} />
             <circle
-              cx="50" cy="50" r="47" fill="none" strokeWidth={1.1}
+              cx="50" cy="50" r="47" fill="none" strokeWidth={1.15}
               style={{ stroke: 'var(--track)' }}
               className={timer === 'done' ? 'animate-track-pulse' : undefined}
             />
             <circle
-              cx="50" cy="50" r="47" fill="none" strokeWidth={1.1} strokeLinecap="round"
+              cx="50" cy="50" r="47" fill="none" strokeWidth={1.25} strokeLinecap="round"
               style={{
                 stroke: 'var(--accent)',
-                opacity: 0.6,
+                opacity: 0.68,
                 strokeDasharray: RING,
                 strokeDashoffset: total ? RING * (1 - frac) : 0,
                 transition: 'stroke-dashoffset .35s linear',
@@ -104,10 +104,10 @@ export function Focus({ palette }: { palette: Palette }) {
             />
           </svg>
           <div className="relative text-center">
-            <div className="font-display text-[clamp(56px,min(17vw,11dvh),112px)] font-light leading-none tabular-nums tracking-[-.01em]">
+            <div className="font-display text-[clamp(54px,min(16vw,10.5dvh),108px)] font-light leading-none tabular-nums tracking-[-.01em]">
               {time}
             </div>
-            <div className="mt-3.5 min-h-[1.2em] text-[13px] uppercase tracking-[.14em] text-ink-soft">{guide ? BREATH_TEXT[breathKind] : source === 'songs' && !onBreak ? '' : status}</div>
+            <div className="mt-3 min-h-[1.2em] text-[12px] uppercase tracking-[.16em] text-ink-soft">{guide ? BREATH_TEXT[breathKind] : source === 'songs' && !onBreak ? '' : status}</div>
             {cycle.on && minutes > 0 && <RoundDots count={cycle.every} round={round} current={block === 'focus' && timer !== 'done'} />}
           </div>
         </div>
@@ -116,7 +116,7 @@ export function Focus({ palette }: { palette: Palette }) {
           ? <LookBack />
           : <IntentInput value={intent} onStart={() => { if (getState().timer !== 'running') start(); }} />}
 
-        <div className="mt-[clamp(18px,4dvh,34px)] flex max-w-[440px] flex-wrap justify-center gap-2 max-[560px]:mt-3">
+        <div className="mt-[clamp(18px,3.6dvh,30px)] flex max-w-[440px] flex-wrap justify-center gap-2 max-[560px]:mt-4">
           {onBreak ? (
             <Chip active={false} onClick={skipBreak}>Skip break</Chip>
           ) : (
@@ -129,7 +129,7 @@ export function Focus({ palette }: { palette: Palette }) {
           )}
         </div>
 
-        <div className={cn('mt-[clamp(16px,3.5dvh,28px)] flex items-center gap-[18px] transition-opacity duration-700', controlsIdle && 'pointer-events-none opacity-0')}>
+        <div className={cn('mt-[clamp(16px,3.2dvh,26px)] flex items-center gap-[18px] transition-opacity duration-700', running && controlsIdle && 'pointer-events-none opacity-0')}>
           <RoundButton size={44} label="Reset (R)" onClick={reset}>
             <ResetIcon className="size-[18px]" />
           </RoundButton>
@@ -138,9 +138,9 @@ export function Focus({ palette }: { palette: Palette }) {
             aria-label={running ? 'Pause' : onBreak ? 'Start break' : 'Start'}
             title="Start / pause (Space)"
             onClick={toggleSession}
-            className="glass grid size-[72px] place-items-center rounded-full transition-[background,transform] duration-300 hover:bg-glass-strong active:scale-[.94]"
+            className="glass grid size-[70px] place-items-center rounded-full shadow-[0_8px_28px_rgba(0,0,0,.08)] transition-[background,transform,box-shadow] duration-300 hover:bg-glass-strong hover:shadow-[0_10px_32px_rgba(0,0,0,.12)] active:scale-[.94]"
           >
-            {running ? <PauseIcon className="size-[26px]" /> : <PlayIcon className="size-[26px]" />}
+            {running ? <PauseIcon className="size-[25px]" /> : <PlayIcon className="size-[25px]" />}
           </button>
         </div>
       </motion.section>

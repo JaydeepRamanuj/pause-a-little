@@ -3,8 +3,8 @@ import { motion } from 'motion/react';
 import { canInstall, install, subscribeInstall } from '../lib/pwa';
 import { LANGS } from '../data/words';
 import {
-  allTracks, applySetup, cancelSleep, deleteSetup, setLayer, startSleep, hm, notifyPermission, saveSetup, setClock, setCycle, setNotify, setEndMusic, setGoal, setHistory, setClean, setCleanClock, setDroneKeyIndex, setMandalaSpin, setDroneVolume, setSheet,
-  setShapeStyle, setSongVisual, setWords, toggleDrone, toggleLang,
+  allTracks, applySetup, cancelSleep, deleteSetup, setLayer, startSleep, hm, notifyPermission, saveSetup, setClock, setCycle, setNotify, setEndMusic, setGoal, setHistory, setClean, setCleanClock, setMandalaSpin, setSheet,
+  setShapeStyle, setSongVisual, setWords, toggleLang,
 } from '../app/session';
 import { MANDALA_SPINS, useStore } from '../lib/store';
 import type { ShapeStyle } from '../lib/store';
@@ -17,8 +17,6 @@ import { Heading, Slider, fieldClass } from './controls';
 import { CALM_VISUALS } from './calmArt';
 import { CloseIcon } from './icons';
 import { DataSection } from './History';
-
-const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F'];
 
 /**
  * The settings panel, from the top right. Generic settings first, then the ones for the
@@ -42,26 +40,27 @@ export function SettingsPanel() {
         role="dialog"
         aria-modal="true"
         aria-label="Settings"
+        aria-hidden={!open}
+        inert={!open}
         initial={false}
-        animate={{ opacity: open ? 1 : 0, y: open ? 0 : -16 }}
-        transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
+        animate={{ opacity: open ? 1 : 0, y: open ? 0 : -14 }}
+        transition={{ duration: 0.38, ease: [0.4, 0, 0.2, 1] }}
         style={{ pointerEvents: open ? 'auto' : 'none' }}
-        className="themed-scroll fixed right-3 top-[max(64px,calc(env(safe-area-inset-top)_+_56px))] z-10 flex max-h-[min(78dvh,760px)] w-[min(560px,calc(100vw_-_24px))] flex-col overflow-hidden rounded-3xl border border-glass-border sheet-surface shadow-[0_20px_60px_rgba(0,0,0,.18)] backdrop-blur-[24px] backdrop-saturate-[1.3]"
+        className="fixed right-3 top-[max(64px,calc(env(safe-area-inset-top)_+_56px))] z-10 flex max-h-[min(78dvh,760px)] w-[min(560px,calc(100vw_-_24px))] flex-col overflow-hidden rounded-3xl border border-glass-border sheet-surface shadow-[0_24px_64px_rgba(0,0,0,.18)] backdrop-blur-[24px] backdrop-saturate-[1.3]"
       >
-        <div className="themed-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pb-[18px] pt-5">
-          <div className="flex items-center justify-between">
-            <h2 className="m-0 font-display text-[22px] font-normal">Settings</h2>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={() => setSheet(false)}
-              className="glass grid size-9 place-items-center rounded-full hover:bg-glass-strong"
-            >
-              <CloseIcon className="size-4" />
-            </button>
-          </div>
-
-          <p className="mt-4 text-[11px] uppercase tracking-[.2em] text-ink-soft">For every mode</p>
+        <div className="flex shrink-0 items-center justify-between border-b border-glass-border/40 px-[18px] pb-3 pt-4">
+          <h2 className="m-0 font-display text-[22px] font-normal">Settings</h2>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => setSheet(false)}
+            className="glass grid size-9 place-items-center rounded-full transition-colors hover:bg-glass-strong"
+          >
+            <CloseIcon className="size-4" />
+          </button>
+        </div>
+        <div className="themed-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pb-5 pt-4">
+          <p className="text-[11px] uppercase tracking-[.2em] text-ink-soft">For every mode</p>
           <ScreenSection />
           <AppSection />
           <WordsSection />
@@ -141,7 +140,7 @@ function LayerSection() {
     <>
       <Heading>Sound layers</Heading>
       <p className="mx-0.5 mb-2 text-[11.5px] leading-relaxed text-ink-soft">
-        Mix a little rain, ocean, bells, pads or tanpura under whatever plays. Each has its own volume; leave it at zero to switch it off.
+        Mix a little rain, ocean, bells or pads under whatever plays. Each has its own volume; leave it at zero to switch it off.
       </p>
       <div className="flex flex-col gap-1">
         {LAYER_IDS.map(id => (
@@ -178,37 +177,28 @@ function SleepSection() {
 
 // ---------- Raag ----------
 
-/** Raag: the tanpura, which plays only in Raag. The mandala has its own card. */
+/** Raag: details for the playing raag. The mandala has its own card. */
 function RaagSettings() {
-  const drone = useStore(s => s.drone);
-  const droneKey = useStore(s => s.droneKey);
-  const droneVol = useStore(s => s.droneVol);
   const track = useStore(s => allTracks(s).find(t => t.key === s.musicKey) ?? null);
   const info = track ? raagInfoFor(track.title) : null;
+  if (!info) {
+    return (
+      <p className="mx-0.5 mt-2 text-[12px] leading-relaxed text-ink-soft">
+        Play a named raag track to see its thaat, prahar and mood here. Pick a mandala from the top bar.
+      </p>
+    );
+  }
   return (
     <>
-      {info && (
-        <>
-          <Heading>About this raag</Heading>
-          <div className="glass rounded-2xl px-4 py-3 text-[13px] leading-relaxed">
-            <b className="font-normal">Raag {info.name}</b>
-            <dl className="mt-1.5 grid grid-cols-[5.5rem_1fr] gap-y-0.5 text-[12.5px] text-ink-soft">
-              <dt>Thaat</dt><dd className="text-ink">{info.thaat}</dd>
-              <dt>Prahar</dt><dd className="text-ink">{info.hour}</dd>
-              <dt>Mood</dt><dd className="text-ink">{info.mood}</dd>
-            </dl>
-          </div>
-        </>
-      )}
-      <Heading>Tanpura</Heading>
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip active={drone} onClick={toggleDrone}>{drone ? 'On' : 'Off'}</Chip>
-        <span className="ml-1.5 text-xs text-ink-soft">Sa</span>
-        {KEYS.map((k, i) => (
-          <Chip key={k} active={droneKey === i} onClick={() => setDroneKeyIndex(i)}>{k}</Chip>
-        ))}
+      <Heading>About this raag</Heading>
+      <div className="glass rounded-2xl px-4 py-3 text-[13px] leading-relaxed">
+        <b className="font-normal">Raag {info.name}</b>
+        <dl className="mt-1.5 grid grid-cols-[5.5rem_1fr] gap-y-0.5 text-[12.5px] text-ink-soft">
+          <dt>Thaat</dt><dd className="text-ink">{info.thaat}</dd>
+          <dt>Prahar</dt><dd className="text-ink">{info.hour}</dd>
+          <dt>Mood</dt><dd className="text-ink">{info.mood}</dd>
+        </dl>
       </div>
-      <Slider label="Tanpura" value={droneVol} onChange={setDroneVolume} />
     </>
   );
 }
@@ -378,7 +368,7 @@ function CycleSection() {
             <Chip active={c.lookBack} onClick={() => setCycle({ lookBack: !c.lookBack })}>Look-back after focus</Chip>
           </div>
           <p className="mx-0.5 mt-2 text-[11.5px] leading-relaxed text-ink-soft">
-            Breaks use a softer palette, and a lighter sound: the tanpura alone for Raag, an open ambient mood otherwise. Press B to skip a break.
+            Breaks use a softer palette and a lighter open ambient sound. Press B to skip a break.
           </p>
         </>
       )}

@@ -11,7 +11,7 @@ import { Waves } from './NowPlaying';
 export function CleanClock() {
   const clean = useStore(s => s.clean);
   const show = useStore(s => s.cleanClock);
-  const revealed = useStore(s => s.revealed);
+  const revealed = useStore(s => s.revealed || s.sheet || s.history || s.songsOpen || !!s.picker);
   const timer = useStore(s => s.timer);
   const remaining = useStore(s => s.remaining);
   const minutes = useStore(s => s.minutes);
@@ -34,9 +34,8 @@ export function CleanClock() {
     <div
       aria-hidden="true"
       className={cn(
-        // it sits where the corner controls appear; when they come back, this fades out
-        'pointer-events-none fixed bottom-7 left-7 z-[3] transition-opacity duration-[2.2s] max-[700px]:left-5',
-        revealed ? 'opacity-0' : 'opacity-100',
+        'pointer-events-none fixed bottom-7 left-7 z-[3] transition-opacity max-[700px]:bottom-6 max-[700px]:left-5',
+        revealed ? 'opacity-0 duration-500' : 'opacity-100 duration-[1.8s]',
       )}
     >
       <div className="flex items-center gap-3">

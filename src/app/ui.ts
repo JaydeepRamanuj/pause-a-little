@@ -74,11 +74,24 @@ document.addEventListener("visibilitychange", () => {
 
 // ---------- the sheet ----------
 
-/** The Songs panel: the long videos and their songs. */
+/** The Songs/Audio pane. Opening it closes other overlays and keeps controls visible. */
 export function setSongsPanel(open: boolean) {
-  setState({ songsOpen: open });
-  if (open) clearTimeout(hideTimer);
-  else if (getState().clean) reveal();
+  if (open) {
+    clearTimeout(hideTimer);
+    clearTimeout(zenTimer);
+    setState({
+      songsOpen: true,
+      sheet: false,
+      history: false,
+      picker: null,
+      zen: false,
+      revealed: getState().clean ? true : getState().revealed,
+    });
+  } else {
+    setState({ songsOpen: false });
+    if (getState().clean) reveal();
+    if (getState().timer === "running") scheduleZen();
+  }
 }
 
 export function setSheet(open: boolean) {
@@ -88,25 +101,37 @@ export function setSheet(open: boolean) {
     clearTimeout(hideTimer);
     setState({
       sheet: true,
+      history: false,
+      songsOpen: false,
+      picker: null,
       zen: false,
       revealed: getState().clean ? true : getState().revealed,
     });
   } else {
     endPreview();
     setState({ sheet: false });
+    if (getState().clean) reveal();
     if (getState().timer === "running") scheduleZen();
   }
 }
 
-/** The History page. Opening it closes the settings, and it keeps the controls showing. */
+/** The History page. Opening it closes other overlays and keeps controls visible. */
 export function setHistory(open: boolean) {
   if (open) {
     clearTimeout(zenTimer);
     clearTimeout(hideTimer);
     endPreview();
-    setState({ history: true, sheet: false, zen: false, revealed: getState().clean ? true : getState().revealed });
+    setState({
+      history: true,
+      sheet: false,
+      songsOpen: false,
+      picker: null,
+      zen: false,
+      revealed: getState().clean ? true : getState().revealed,
+    });
   } else {
     setState({ history: false });
+    if (getState().clean) reveal();
     if (getState().timer === "running") scheduleZen();
   }
 }
@@ -116,7 +141,7 @@ export function setClock(on: boolean) {
   setState({ clock: on });
   if (on) {
     clearTimeout(zenTimer);
-    setState({ sheet: false, history: false, picker: null, zen: false });
+    setState({ sheet: false, history: false, songsOpen: false, picker: null, zen: false });
     try {
       if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.();
     } catch {
@@ -170,11 +195,16 @@ export function setShapeStyle(id: ShapeStyle) {
 
 let idleTimer = 0;
 
-/** Activity brings the Focus controls back, and they fade again after about 5 seconds still. */
+/** Activity brings the Focus controls back; while running, they gently fade after 5s still. */
 export function touchControls() {
   if (getState().controlsIdle) setState({ controlsIdle: false });
   clearTimeout(idleTimer);
-  idleTimer = window.setTimeout(() => setState({ controlsIdle: true }), 5000);
+  idleTimer = window.setTimeout(() => {
+    const s = getState();
+    if (s.timer === "running" && !s.sheet && !s.history && !s.songsOpen && !s.picker) {
+      setState({ controlsIdle: true });
+    }
+  }, 5000);
 }
 
 
@@ -196,7 +226,22 @@ export function setPrahar() {
 }
 
 export function setPicker(picker: Picker) {
-  setState({ picker });
+  if (picker) {
+    clearTimeout(hideTimer);
+    clearTimeout(zenTimer);
+    setState({
+      picker,
+      sheet: false,
+      history: false,
+      songsOpen: false,
+      zen: false,
+      revealed: getState().clean ? true : getState().revealed,
+    });
+  } else {
+    setState({ picker: null });
+    if (getState().clean) reveal();
+    if (getState().timer === "running") scheduleZen();
+  }
 }
 
 // ---------- clean screen ----------
@@ -208,7 +253,8 @@ export function setClean(on: boolean) {
   persist("clean", on);
   clearTimeout(hideTimer);
   setState({ clean: on, revealed: false });
-  if (getState().sheet) setState({ revealed: true });
+  const s = getState();
+  if (s.sheet || s.history || s.songsOpen || s.picker) setState({ revealed: true });
 }
 
 export function setCleanClock(on: boolean) {
@@ -223,7 +269,7 @@ export function reveal() {
   if (!s.revealed) setState({ revealed: true });
   clearTimeout(hideTimer);
   // hide again after 6 seconds without activity
-  if (!s.sheet && !s.songsOpen)
+  if (!s.sheet && !s.history && !s.songsOpen && !s.picker)
     hideTimer = window.setTimeout(() => setState({ revealed: false }), 6000);
 }
 

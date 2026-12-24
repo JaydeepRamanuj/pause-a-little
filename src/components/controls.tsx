@@ -30,16 +30,21 @@ export function Seg<T extends string>({ options, value, onChange, className }: {
   );
 }
 
-/** A labelled horizontal slider. */
+/** A labelled horizontal slider with a filled progress track and quiet percentage readout. */
 export function Slider({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  const pct = Math.round(value * 100);
   return (
     <label className="mt-3 flex items-center gap-3 text-xs text-ink-soft">
-      <span className="w-16">{label}</span>
+      <span className="w-16 shrink-0">{label}</span>
       <input
         type="range" min={0} max={1} step={0.01} value={value} aria-label={label}
         onChange={e => onChange(+e.target.value)}
         className="flex-1"
+        style={{
+          background: `linear-gradient(to right, var(--ink) 0%, var(--ink) ${pct}%, var(--track) ${pct}%, var(--track) 100%)`,
+        }}
       />
+      <span className="w-8 shrink-0 text-right tabular-nums opacity-75">{pct}%</span>
     </label>
   );
 }

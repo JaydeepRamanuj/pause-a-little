@@ -1,4 +1,4 @@
-// Music engine: your own audio files, YouTube tracks, the tanpura drone and the raag bell.
+// Music engine: your own audio files, YouTube tracks, and the raag bell.
 // Ported from the raag room. Only the Web Audio graph and the players live here; what plays
 // next is decided by the session controller in app/.
 
@@ -30,12 +30,9 @@ export const hooks: {
   error?: () => void;
 } = {};
 
-/** How hard each tanpura string was just plucked (0..1). The visuals read this. */
-export const strE = [0, 0, 0, 0];
-
 let built = false;
 let comp: DynamicsCompressorNode, master: GainNode, analyser: AnalyserNode, bus: GainNode;
-let music: GainNode, el: HTMLAudioElement, rev: ConvolverNode, drone: GainNode, chime: GainNode, wave: PeriodicWave;
+let music: GainNode, el: HTMLAudioElement, chime: GainNode;
 let analyserBuf: Float32Array<ArrayBuffer>;
 let freqBuf: Uint8Array<ArrayBuffer>;
 
@@ -58,21 +55,10 @@ function build() {
   el.addEventListener('error', () => hooks.error?.());
 
   const ir = impulse(4.5, 2.8);
-  rev = c.createConvolver(); rev.buffer = ir;
-  const wet = c.createGain(); wet.gain.value = .5; rev.connect(wet).connect(bus);
-  drone = c.createGain(); drone.gain.value = 0; drone.connect(bus);
-  const send = c.createGain(); send.gain.value = .4; drone.connect(send).connect(rev);
-
-  // tanpura timbre: rich, slowly falling harmonics
-  const N = 28, re = new Float32Array(N), im = new Float32Array(N);
-  for (let n = 1; n < N; n++) im[n] = (n === 1 ? 1 : .75 / Math.pow(n, .75)) * (n % 7 === 0 ? .5 : 1);
-  wave = c.createPeriodicWave(re, im);
-
   chime = c.createGain(); chime.gain.value = .45; chime.connect(comp);
   const cv = c.createConvolver(); cv.buffer = ir;
   const cw = c.createGain(); cw.gain.value = .5;
   chime.connect(cv); cv.connect(cw).connect(comp);
-  setInterval(droneTick, 300);
 }
 
 function ramp(p: AudioParam, v: number, sec: number) {
@@ -296,63 +282,6 @@ export function ytFade(to: number, ms: number): Promise<void> {
 
 export function ytIsReady() {
   return !!yt;
-}
-
-// ---------- tanpura: Pa · Sa · Sa · Sa (low) ----------
-
-const PAT: [number, number, number][] = [[-5, 0, 0], [0, 1, 1.35], [0, 2, 2.7], [-12, 3, 4.05]];
-const CYCLE = 6.4;
-let dNext = 0, dStep = 0, droneLive = false, droneKey = 1;
-
-function pluck(m: number, t: number, str: number) {
-  const c = getCtx(), fq = mtof(m);
-  const env = c.createGain();
-  env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(.11, t + .03);
-  env.gain.exponentialRampToValueAtTime(.03, t + 2.5); env.gain.exponentialRampToValueAtTime(.0001, t + 7.5);
-  const pk = c.createBiquadFilter(); pk.type = 'peaking'; pk.Q.value = 5; pk.gain.value = 11;
-  pk.frequency.setValueAtTime(fq * 3, t); pk.frequency.exponentialRampToValueAtTime(Math.min(fq * 16, 5200), t + 2.4); pk.frequency.exponentialRampToValueAtTime(fq * 6, t + 7);
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
-  [0, 4].forEach(det => {
-    const o = c.createOscillator(); o.setPeriodicWave(wave); o.frequency.value = fq; o.detune.value = det;
-    o.connect(pk); o.start(t); o.stop(t + 7.6);
-  });
-  pk.connect(lp).connect(env).connect(drone);
-  setTimeout(() => { strE[str] = 1; }, Math.max(0, (t - c.currentTime) * 1000));
-}
-
-function droneTick() {
-  if (!built || !droneLive || getCtx().state !== 'running') return;
-  const ahead = getCtx().currentTime + 1.6, base = 48 + droneKey;
-  while (dNext < ahead) {
-    const i = dStep % 4, [semi, str] = PAT[i];
-    pluck(base + semi, dNext, str);
-    dNext += i === 3 ? CYCLE - PAT[3][2] : PAT[i + 1][2] - PAT[i][2];
-    dStep++;
-  }
-}
-
-export function setDroneKey(k: number) {
-  droneKey = k;
-}
-
-export function droneStart(vol: number) {
-  build();
-  void resumeCtx();
-  if (droneLive) return;
-  droneLive = true;
-  dNext = getCtx().currentTime + .15; dStep = 0;
-  ramp(drone.gain, vol * .55, 1.5);
-  droneTick();
-}
-
-export function droneSetVolume(vol: number) {
-  if (droneLive) ramp(drone.gain, vol * .55, .15);
-}
-
-export function droneStop(sec = 2) {
-  if (!built) return;
-  droneLive = false;
-  ramp(drone.gain, 0, sec);
 }
 
 /** The raag bell: three soft strikes, used when a session ends with music. */
