@@ -1,4 +1,4 @@
-// The sound side of the session: the track list, the music queue, ambient, the tanpura and
+// The sound side of the session: the track list, the music queue, ambient and
 // the volumes. The timer calls soundStart() and soundStop(); everything else is called from the UI.
 
 import { ambient } from "../audio/ambient";
@@ -6,9 +6,6 @@ import { layers } from "../audio/layers";
 import { anyLayer, type LayerId } from "./layersMath";
 import { suspendCtx } from "../audio/context";
 import {
-  droneSetVolume,
-  droneStart,
-  droneStop,
   fileFade,
   fileProgress,
   fileSeek,
@@ -16,7 +13,6 @@ import {
   filePause,
   filePlay,
   hooks,
-  setDroneKey,
   ytEnsure,
   ytFade,
   ytLoad,
@@ -35,7 +31,6 @@ import { wait, ytId } from "../lib/util";
 import { start } from "./timer";
 import { toast } from "./ui";
 
-const KEYS = ["C", "C#", "D", "D#", "E", "F"];
 /** How long a sound type takes to fade out (and the next to fade in), in seconds. */
 const SWITCH_FADE = 3;
 
@@ -412,36 +407,26 @@ export function soundStart() {
     ambient.play(s.ambientVol, s.mood);
   } else {
     musicOn = true;
-    if (s.source === "raag" && !allTracks().length && !s.drone) setDrone(true, true);
     musicResume();
   }
-  // the tanpura is part of Raag only
-  if (getState().drone && getState().source === "raag") droneStart(getState().droneVol);
 }
 
-/** Breaks sound lighter: the tanpura alone for Raag, a soft ambient mood otherwise. */
 /** A slow, open mood for breaks (never the same one the person focuses with). */
 const breakMood = (focusMood: string) => (focusMood === "ocean" ? "drift" : "ocean");
+/** Breaks sound lighter: a soft ambient mood in every mode. */
 function breakSoundStart(s: State) {
   musicOn = false;
   if (cur) musicPause(0.8);
-  if (s.source === "raag") {
-    ambient.stop(0.8);
-    droneStart(s.droneVol * 0.9);
-  } else {
-    droneStop(1);
-    ambient.play(s.ambientVol * 0.7, breakMood(s.mood));
-  }
+  ambient.play(s.ambientVol * 0.7, breakMood(s.mood));
 }
 
 /** Stop everything that sounds, fading out over `fade` seconds. */
 export function soundStop(fade = 0.8, keepMusic = false) {
   ambient.stop(fade);
   layers.stop(fade);
-  if (keepMusic) return; // the music (and its tanpura) carries on; the audio clock stays running
+  if (keepMusic) return; // the music carries on; the audio clock stays running
   musicOn = false;
   if (cur) musicPause(fade);
-  droneStop(fade + 0.5);
   idleSoon(fade * 1000 + 400);
 }
 
@@ -475,7 +460,10 @@ export function setSource(source: Source) {
   // a new sound type starts fresh: nothing from the old one carries over
   cur = null;
   pendingSeek = null;
-  setState({ source, musicKey: null, musicChapter: null, ytOn: false });
+  // Calm songs has no motivation view, so return to Focus instead of showing a blank screen
+  const nextView = source === "songs" && getState().view === "motivation" ? "focus" : getState().view;
+  if (nextView !== getState().view) persist("view", nextView);
+  setState({ source, view: nextView, musicKey: null, musicChapter: null, ytOn: false });
   // choosing a mode starts it, unless the sound is muted
   if (!running) {
     if (getState().soundOn) start();
@@ -542,49 +530,6 @@ export function setMusicVolume(v: number) {
     if (cur.kind === "file") {
       if (!fadingOut) fileFade(v, 0.15);
     } else ytFade(Math.round(v * 100), 150);
-  }
-}
-
-export function setDroneVolume(v: number) {
-  persist("droneVol", v);
-  setState({ droneVol: v });
-  droneSetVolume(v);
-}
-
-export function setDrone(on: boolean, quiet = false) {
-  persist("drone", on);
-  setState({ drone: on });
-  if (getState().timer === "running" && getState().soundOn) {
-    if (on && getState().source === "raag") droneStart(getState().droneVol);
-    else droneStop();
-  }
-  if (!quiet)
-    toast(on ? `Tanpura on · Sa ${KEYS[getState().droneKey]}` : "Tanpura off");
-}
-
-export function toggleDrone() {
-  if (getState().source !== "raag") return toast("The tanpura plays in Raag");
-  setDrone(!getState().drone);
-}
-
-export function setDroneKeyIndex(k: number) {
-  persist("droneKey", k);
-  setDroneKey(k);
-  setState({ droneKey: k });
-  if (
-    getState().drone &&
-    getState().timer === "running" &&
-    getState().soundOn
-  ) {
-    droneStop(1.2);
-    setTimeout(() => {
-      if (
-        getState().timer === "running" &&
-        getState().drone &&
-        getState().soundOn
-      )
-        droneStart(getState().droneVol);
-    }, 1300);
   }
 }
 

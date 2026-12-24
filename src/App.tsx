@@ -13,7 +13,7 @@ import { NowPlaying } from './components/NowPlaying';
 import { CleanClock } from './components/CleanClock';
 import { ClockMode } from './components/ClockMode';
 import {
-  boot, cyclePalette, setClean, setClock, setHistory, setPrahar, setSheet, setSongsPanel, setSoundOn, setView, reset, skipBreak, step, toggleDrone, toggleSession, wake,
+  boot, cyclePalette, setClean, setClock, setHistory, setPicker, setPrahar, setSheet, setSongsPanel, setSoundOn, setView, reset, skipBreak, step, toggleSession, wake,
 } from './app/session';
 import { applyPaletteVars } from './lib/theme';
 import { getState, MANDALA_SPINS, useStore, type TimerState } from './lib/store';
@@ -64,6 +64,7 @@ export default function App() {
   const view = useStore(s => s.view);
   const sheet = useStore(s => s.sheet);
   const history = useStore(s => s.history);
+  const picker = useStore(s => s.picker);
   const clean = useStore(s => s.clean);
   const revealed = useStore(s => s.revealed);
   const songsOpen = useStore(s => s.songsOpen);
@@ -72,7 +73,8 @@ export default function App() {
   const spinId = useStore(s => s.mandalaSpin);
   const bloom = useDoneCount(timer);
   const beatOn = useStore(s => s.source === 'songs' && s.timer === 'running');
-  const hidden = clean && !revealed && !sheet && !history && !songsOpen;
+  const overlayOpen = sheet || history || songsOpen || !!picker;
+  const hidden = clean && !revealed && !overlayOpen;
 
   const source = useStore(s => s.source);
   // on a break the palette turns softer
@@ -101,6 +103,7 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       const s = getState();
       if (e.key === 'Escape' && s.clock) return setClock(false);
+      if (e.key === 'Escape' && s.picker) return setPicker(null);
       if (e.key === 'Escape' && s.songsOpen) return setSongsPanel(false);
       if (e.key === 'Escape' && s.history) return setHistory(false);
       if (e.key === 'Escape' && s.sheet) return setSheet(false);
@@ -115,7 +118,6 @@ export default function App() {
       else if (k === 'm') setSoundOn(!s.soundOn);
       else if (k === 'p') cyclePalette();
       else if (k === 'n') step(1);
-      else if (k === 'd') toggleDrone();
       else if (k === 'l') setSheet(!s.sheet);
       else if (k === 'f') toggleFullscreen();
       else if (k === 'h') setHistory(!s.history);
@@ -161,15 +163,17 @@ export default function App() {
       <YouTubeCard />
       <CleanClock />
 
-      <footer
+      <div
+        role="note"
+        aria-label="Keyboard shortcuts"
         className={cn(
-          'hint ui pointer-events-none fixed inset-x-0 top-[66px] z-[3] text-center text-[11.5px] tracking-[.06em] text-ink-soft transition-opacity duration-[1.4s]',
-          (view !== 'focus' || sheet || history) && 'hidden',
+          'hint ui pointer-events-none fixed inset-x-0 top-[max(68px,calc(env(safe-area-inset-top)_+_56px))] z-[3] px-4 text-center text-[11px] tracking-[.05em] text-ink-soft/80 transition-opacity duration-[1.4s] max-md:hidden max-h-[720px]:hidden',
+          (view !== 'focus' || overlayOpen) && 'opacity-0',
           zen && 'opacity-0',
         )}
       >
-        <Kbd>Space</Kbd> start · <Kbd>R</Kbd> reset · <Kbd>C</Kbd> focus · <Kbd>M</Kbd> sound · <Kbd>P</Kbd> colors · <Kbd>N</Kbd> next · <Kbd>D</Kbd> tanpura · <Kbd>F</Kbd> fullscreen · <Kbd>H</Kbd> history · <Kbd>X</Kbd> clean · <Kbd>T</Kbd> clock
-      </footer>
+        <Kbd>Space</Kbd> start · <Kbd>R</Kbd> reset · <Kbd>C</Kbd> view · <Kbd>M</Kbd> sound · <Kbd>P</Kbd> colors · <Kbd>N</Kbd> next · <Kbd>F</Kbd> full · <Kbd>H</Kbd> history · <Kbd>X</Kbd> clean · <Kbd>T</Kbd> clock
+      </div>
 
       <SettingsPanel />
       <History />

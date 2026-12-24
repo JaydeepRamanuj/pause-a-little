@@ -7,7 +7,6 @@ import { hex, rand, rgba } from '../lib/util';
 import type { RGB } from '../lib/util';
 import { mandalaSvg, type MandalaId } from './mandalas';
 import { attachMandala, setMandalaBeat } from '../lib/mandalaFx';
-import { cn } from '../lib/cn';
 
 // The living background: slow colour blobs, plus (for the raag palettes) a diya glow,
 // and stars and a shooting star at night.
@@ -118,8 +117,8 @@ export function Scene({ palette, mandala, mandalaOn, mandalaRate, mandalaLift, m
 
     const lerp = (dt: number) => {
       const t = target.current;
-      // the raag palettes settle slowly, the focus palettes quickly
-      const k = t.fx > 0.5 ? 1 - Math.exp(-dt / 18) : 1 - Math.pow(0.3, dt);
+      // keep palette crossfades calm (~1.2–2.5s) and in sync with the CSS ink transition
+      const k = t.fx > 0.5 ? 1 - Math.exp(-dt / 1.4) : 1 - Math.pow(0.3, dt);
       for (let j = 0; j < 3; j++) {
         cur.bg[j] += (t.bg[j] - cur.bg[j]) * k;
         cur.accent[j] += (t.accent[j] - cur.accent[j]) * k;
@@ -310,6 +309,7 @@ function Mandala({ on, dark, id, rate, lift, bloom }: {
 }) {
   const root = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const bloomRef = useRef<HTMLDivElement>(null);
   const cur = useRef(rate);
   const want = useRef(rate);
   const anims = useRef<Animation[]>([]);
@@ -325,7 +325,21 @@ function Mandala({ on, dark, id, rate, lift, bloom }: {
     grab();
     attachMandala(bodyRef.current);
     return () => attachMandala(null);
-  }, [id, bloom]);
+  }, [id]);
+
+  // play a gentle bloom on session completion without remounting or resetting ring angles
+  useEffect(() => {
+    if (bloom <= 0 || !bloomRef.current) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    bloomRef.current.animate(
+      [
+        { transform: 'scale(1)', filter: 'brightness(1)' },
+        { transform: 'scale(1.1)', filter: 'brightness(1.75)', offset: 0.35 },
+        { transform: 'scale(1)', filter: 'brightness(1)' },
+      ],
+      { duration: 6500, easing: 'ease-out' },
+    );
+  }, [bloom]);
 
   // ease the playback rate toward the wanted one, so pausing glides to a stop
   useEffect(() => {
@@ -344,25 +358,31 @@ function Mandala({ on, dark, id, rate, lift, bloom }: {
     return () => cancelAnimationFrame(raf.current);
   }, [rate]);
 
-  const base = dark ? 0.12 : 0.14;
+  const base = dark ? 0.24 : 0.22;
   return (
     <div
       ref={bodyRef}
       aria-hidden="true"
-      className="pointer-events-none fixed left-1/2 top-[46%] z-[1] aspect-square w-[min(96vmin,820px)] -translate-x-1/2 -translate-y-1/2"
+      className="pointer-events-none fixed left-1/2 top-[48%] z-[1] aspect-square w-[min(86vmin,760px)] -translate-x-1/2 -translate-y-1/2"
       style={{
         color: 'var(--accent)',
-        opacity: on ? (lift ? base * 1.45 : base) : 0,
+        opacity: on ? (lift ? base * 1.38 : base) : 0,
         // breath (Phase 3) and the beat swell scale the whole mandala
-        scale: 'calc(var(--m-breath, 1) * (1 + 0.035 * var(--m-beat, 0)))',
-        transition: 'color 6s var(--ease-soft), opacity 6s var(--ease-soft)',
+        scale: 'calc(var(--m-breath, 1) * (1 + 0.032 * var(--m-beat, 0)))',
+        transition: on
+          ? 'color 4s var(--ease-soft), opacity 2.4s var(--ease-soft)'
+          : 'color 4s var(--ease-soft), opacity 1.1s var(--ease-soft)',
       }}
     >
-      <div key={bloom} className={cn('h-full w-full', bloom > 0 && 'm-bloom')}>
-        {/* a soft glow behind the centre */}
+      <div ref={bloomRef} className="h-full w-full">
+        {/* layered soft aura behind the sacred centre */}
         <div
-          className="absolute left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-          style={{ background: 'radial-gradient(circle, currentColor 0%, transparent 70%)', opacity: 0.9 }}
+          className="absolute left-1/2 top-1/2 h-[62%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+          style={{ background: 'radial-gradient(circle, currentColor 0%, transparent 72%)', opacity: dark ? 0.55 : 0.4 }}
+        />
+        <div
+          className="absolute left-1/2 top-1/2 h-[28%] w-[28%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+          style={{ background: 'radial-gradient(circle, currentColor 0%, transparent 70%)', opacity: dark ? 0.75 : 0.5 }}
         />
         <div ref={root} className="m-body relative h-full w-full" dangerouslySetInnerHTML={{ __html: mandalaSvg(id) }} />
       </div>

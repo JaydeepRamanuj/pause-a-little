@@ -27,24 +27,26 @@ export function Pickers() {
             role="dialog"
             aria-modal="true"
             aria-label={picker === 'colors' ? 'Colors' : 'Mandala'}
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-            className="themed-scroll fixed right-3 top-[max(70px,calc(env(safe-area-inset-top)_+_60px))] z-10 max-h-[min(70dvh,640px)] w-[min(400px,calc(100vw_-_24px))] overflow-y-auto overscroll-contain rounded-3xl border border-glass-border sheet-surface px-4 pb-4 pt-4 shadow-[0_20px_60px_rgba(0,0,0,.18)] backdrop-blur-[24px] backdrop-saturate-[1.3]"
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            className="fixed right-3 top-[max(64px,calc(env(safe-area-inset-top)_+_56px))] z-10 flex max-h-[min(74dvh,640px)] w-[min(420px,calc(100vw_-_24px))] flex-col overflow-hidden rounded-3xl border border-glass-border sheet-surface shadow-[0_24px_64px_rgba(0,0,0,.18)] backdrop-blur-[24px] backdrop-saturate-[1.3]"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex shrink-0 items-center justify-between border-b border-glass-border/40 px-4 pb-3 pt-4">
               <h2 className="m-0 font-display text-[20px] font-normal">{picker === 'colors' ? 'Colors' : 'Mandala'}</h2>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setPicker(null)}
-                className="glass grid size-8 place-items-center rounded-full hover:bg-glass-strong"
+                className="glass grid size-8 place-items-center rounded-full transition-colors hover:bg-glass-strong"
               >
                 <CloseIcon className="size-4" />
               </button>
             </div>
-            <div className="mt-3">{picker === 'colors' ? <ColorChoices /> : <MandalaChoices />}</div>
+            <div className="themed-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-3">
+              {picker === 'colors' ? <ColorChoices /> : <MandalaChoices />}
+            </div>
           </motion.section>
         </>
       )}
@@ -54,7 +56,7 @@ export function Pickers() {
 
 function Orb({ colors, bg }: { colors: string[]; bg: string }) {
   const background = `radial-gradient(circle at 30% 30%, ${colors[0]}, transparent 62%), radial-gradient(circle at 72% 55%, ${colors[2]}, transparent 60%), radial-gradient(circle at 40% 82%, ${colors[3]}, transparent 60%), ${bg}`;
-  return <span className="block size-[52px] rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.25)]" style={{ background }} />;
+  return <span className="block size-[52px] rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.28),0_2px_8px_rgba(0,0,0,.08)]" style={{ background }} />;
 }
 
 /** Every colour, for any mode, and the raag clock. */
@@ -64,7 +66,7 @@ function ColorChoices() {
   const prahar = useStore(s => s.prahar);
   const raag: Palette = resolvePalette(RAAG_CLOCK_ID, raagMode, prahar);
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2">
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
       {[...FOCUS_PALETTES, ...SONG_PALETTES].map(p => (
         <Choice key={p.id} active={palette === p.id} label={p.name} onClick={() => setPalette(p.id)}>
           <Orb colors={p.colors} bg={p.bg} />
@@ -77,19 +79,21 @@ function ColorChoices() {
   );
 }
 
-/** The mandala designs, each previewed, and a blank choice that removes it. */
+/** Eleven sacred-geometry mandalas plus None (12 balanced tiles in 3×4 or 4×3). */
 function MandalaChoices() {
   const mandala = useStore(s => s.mandala);
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2">
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
       <Choice active={mandala === 'none'} label="None" onClick={() => setMandala('none')}>
-        <span className="block size-[52px] rounded-full border border-dashed border-ink-soft" />
+        <span className="grid size-[56px] place-items-center rounded-full border border-dashed border-ink-soft/60 text-[10px] uppercase tracking-[.12em] text-ink-soft">
+          Off
+        </span>
       </Choice>
       {MANDALA_IDS.map(id => (
         <Choice key={id} active={mandala === id} label={MANDALA_NAMES[id]} onClick={() => setMandala(id)}>
-          <span className="block size-[52px] overflow-hidden rounded-full bg-glass">
+          <span className="grid size-[56px] place-items-center overflow-hidden rounded-full bg-glass p-1 shadow-[inset_0_0_0_1px_var(--glass-border)]">
             <span
-              className="block size-full scale-[.62] text-accent"
+              className="m-thumb block size-full text-ink opacity-85"
               dangerouslySetInnerHTML={{ __html: mandalaSvg(id) }}
             />
           </span>
@@ -107,14 +111,14 @@ function Choice({ active, label, onClick, children }: { active: boolean; label: 
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2 text-xs transition-colors duration-300 hover:bg-glass',
-        active && 'bg-glass-strong',
+        'flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2 text-[11.5px] transition-[background,transform] duration-300 hover:bg-glass active:scale-[.96]',
+        active && 'bg-glass-strong font-medium',
       )}
     >
-      <span className={cn('block rounded-full transition-shadow duration-300', active && 'shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--ink)]')}>
+      <span className={cn('block rounded-full transition-shadow duration-300', active && 'shadow-[0_0_0_2px_var(--bg),0_0_0_3.5px_var(--ink)]')}>
         {children}
       </span>
-      {label}
+      <span className="max-w-full truncate px-0.5">{label}</span>
     </button>
   );
 }

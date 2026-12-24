@@ -1,13 +1,13 @@
-// The ambient layer mixer: rain, ocean, bells, pads and tanpura, each with its own volume.
+// The ambient layer mixer: rain, ocean, bells and pads, each with its own volume.
 // They play beside whatever else is sounding (ambient mood, raag, calm songs).
-// Noise and pads are always built once and only their volume moves; bells and tanpura
+// Noise and pads are always built once and only their volume moves; bells
 // are played note by note while their layer is up.
 
 import { LAYER_IDS, type LayerId, type LayerLevels } from '../app/layersMath';
 import { mtof, pick, rand } from '../lib/util';
 import { getCtx, impulse } from './context';
 
-const FULL = 0.6; // a layer at full volume sits at this gain, so five together do not clip
+const FULL = 0.6; // a layer at full volume sits at this gain, so four together do not clip
 
 class Layers {
   private built = false;
@@ -17,8 +17,6 @@ class Layers {
   private gains = {} as Record<LayerId, GainNode>;
   private levels = {} as Record<LayerId, number>;
   private nextBell = 0;
-  private nextString = 0;
-  private stringI = 0;
   playing = false;
 
   private init() {
@@ -29,14 +27,13 @@ class Layers {
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -18; comp.ratio.value = 3;
     this.master.connect(comp).connect(c.destination);
-    // a shared room for the bells and tanpura
+    // a shared room for the bells
     this.bus = c.createGain();
     this.verb = c.createConvolver(); this.verb.buffer = impulse(4, 2.4);
     const wet = c.createGain(); wet.gain.value = .5;
     this.bus.connect(this.verb).connect(wet).connect(this.master);
     for (const id of LAYER_IDS) { this.gains[id] = c.createGain(); this.gains[id].gain.value = 0; this.levels[id] = 0; }
     this.gains.bells.connect(this.bus); this.gains.bells.connect(this.master);
-    this.gains.tanpura.connect(this.bus); this.gains.tanpura.connect(this.master);
     this.buildRain(c); this.buildOcean(c); this.buildPads(c);
     window.setInterval(() => this.tick(), 400);
   }
@@ -111,12 +108,6 @@ class Layers {
       [[1, 1, 9], [2.76, .35, 5], [5.4, .12, 3]].forEach(([r, a, d]) => this.partial(f * r, t, .18 * a, .02, d, 'sine', this.gains.bells));
       this.nextBell = t + rand(5, 12);
     }
-    if (this.levels.tanpura > 0) while (this.nextString < ahead) {
-      const t = Math.max(this.nextString, c.currentTime), m = [43, 50, 50, 38][this.stringI++ % 4];
-      this.partial(mtof(m), t, .2, .01, 4.5, 'triangle', this.gains.tanpura);
-      this.partial(mtof(m) * 2, t, .05, .01, 2.5, 'sine', this.gains.tanpura);
-      this.nextString = t + 1.45;
-    }
   }
 
   /** Bring the layers up to their levels. `scale` is a little lower for breaks. */
@@ -126,7 +117,7 @@ class Layers {
     const c = getCtx();
     if (c.state !== 'running') c.resume();
     this.playing = true;
-    this.nextBell = c.currentTime + 1.5; this.nextString = c.currentTime + .3;
+    this.nextBell = c.currentTime + 1.5;
     this.set(levels, scale, 1.5);
     this.ramp(this.master.gain, 1, 1.5);
   }

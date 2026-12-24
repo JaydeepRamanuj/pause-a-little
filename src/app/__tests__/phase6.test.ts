@@ -6,7 +6,7 @@ describe("layer mixer", () => {
   it("cleans saved levels", () => {
     expect(normalizeLayers(null)).toEqual(NO_LAYERS);
     const l = normalizeLayers({ rain: 2, ocean: -1, bells: "0.4", pads: "x", junk: 1 });
-    expect(l).toEqual({ rain: 1, ocean: 0, bells: 0.4, pads: 0, tanpura: 0 });
+    expect(l).toEqual({ rain: 1, ocean: 0, bells: 0.4, pads: 0 });
     expect(anyLayer(l)).toBe(true);
     expect(anyLayer(NO_LAYERS)).toBe(false);
   });

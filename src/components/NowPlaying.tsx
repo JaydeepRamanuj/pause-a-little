@@ -52,15 +52,13 @@ export function NowPlaying() {
   return (
     <div
       className={cn(
-        'ui glass fixed left-1/2 z-[5] flex w-[min(460px,calc(100vw_-_24px))] -translate-x-1/2 items-center gap-2 rounded-full py-1.5 pl-3 pr-1.5',
-        // on wide screens, on the same line as the Focus controls; on phones, stacked above them
-        'bottom-4',
+        'ui glass fixed bottom-4 left-1/2 z-[5] flex w-[min(560px,calc(100vw_-_24px))] -translate-x-1/2 items-center gap-2 rounded-full py-1.5 pl-3.5 pr-1.5 shadow-[0_10px_36px_rgba(0,0,0,.08)] max-[440px]:gap-1 max-[440px]:pl-3',
       )}
     >
       <Waves playing={playing} />
       <div className="min-w-0 flex-1 px-1">
-        <b className="block truncate text-sm font-normal">{title}</b>
-        <span className="block truncate text-[11px] text-ink-soft">{sub}</span>
+        <b className="block truncate text-[13.5px] font-medium leading-tight">{title}</b>
+        <span className="mt-0.5 block truncate text-[11px] leading-tight text-ink-soft">{sub}</span>
       </div>
       <RoundBtn label="Previous" onClick={() => step(-1)}><PrevIcon className="size-4" /></RoundBtn>
       <button
@@ -68,14 +66,15 @@ export function NowPlaying() {
         aria-label={playing ? 'Pause' : 'Play'}
         title={playing ? 'Pause' : 'Play'}
         onClick={toggleSession}
-        className="grid size-9 flex-none place-items-center rounded-full bg-ink text-bg transition-transform active:scale-[.94]"
+        className="grid size-9 flex-none place-items-center rounded-full bg-ink text-bg shadow-[0_2px_10px_rgba(0,0,0,.15)] transition-transform active:scale-[.94] max-[440px]:size-8"
       >
         {playing ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
       </button>
       <RoundBtn label="Next" onClick={() => step(1)}><NextIcon className="size-4" /></RoundBtn>
       <div ref={volRef} className="relative">
         {volOpen && (
-          <div className="glass absolute bottom-full left-1/2 mb-3 -translate-x-1/2 rounded-full px-3 py-4">
+          <div className="glass absolute bottom-full left-1/2 mb-3 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full px-3 py-3.5 shadow-[0_12px_32px_rgba(0,0,0,.14)]">
+            <span className="text-[10px] font-medium tabular-nums text-ink-soft">{Math.round(volume * 100)}%</span>
             <input
               type="range"
               min={0}
@@ -84,8 +83,13 @@ export function NowPlaying() {
               value={volume}
               aria-label="Volume"
               onChange={e => setVolume(+e.target.value)}
-              // a vertical slider: the writing mode turns it upright
-              style={{ writingMode: 'vertical-lr', direction: 'rtl', width: 6, height: 104 }}
+              style={{
+                writingMode: 'vertical-lr',
+                direction: 'rtl',
+                width: 5,
+                height: 98,
+                background: `linear-gradient(to top, var(--ink) 0%, var(--ink) ${Math.round(volume * 100)}%, var(--track) ${Math.round(volume * 100)}%, var(--track) 100%)`,
+              }}
             />
           </div>
         )}

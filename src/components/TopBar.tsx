@@ -34,31 +34,32 @@ export function TopBar({ palette }: { palette: Palette }) {
   return (
     <header
       className={cn(
-        'ui fixed inset-x-0 top-0 z-[5] flex items-center justify-between gap-2 px-4 pt-[max(18px,env(safe-area-inset-top))] transition-opacity duration-[1.4s]',
+        'ui fixed inset-x-0 top-0 z-[5] flex items-center justify-between gap-2 px-4 pt-[max(16px,env(safe-area-inset-top))] transition-opacity duration-[1.4s] max-[500px]:gap-1.5 max-[500px]:px-2.5',
         zen && 'pointer-events-none opacity-0',
       )}
     >
-      <div className="flex items-center gap-[11px] font-display text-xl font-light leading-none">
-        <span className="size-3 animate-breathe rounded-full bg-ink opacity-[.55]" aria-hidden="true" />
-        <span className="max-[460px]:hidden">
+      <div className="flex shrink-0 items-center gap-[11px] font-display text-xl font-light leading-none max-[500px]:gap-1.5">
+        <span className="size-3 animate-breathe rounded-full bg-ink opacity-[.55] max-[500px]:size-2.5" aria-hidden="true" />
+        <span className="max-[540px]:hidden">
           pause <span className="italic text-ink-soft">a little</span>
         </span>
       </div>
 
-      <div className="flex min-w-0 items-center gap-2 max-[460px]:gap-1.5">
+      <div className="flex min-w-0 items-center gap-2 max-[500px]:gap-1">
         <button
           type="button"
           title="Colors"
+          aria-label="Colors"
           aria-haspopup="dialog"
           aria-expanded={picker === 'colors'}
           onClick={() => setPicker(picker === 'colors' ? null : 'colors')}
           className={cn(pill, picker === 'colors' && 'bg-glass-strong')}
         >
           <span
-            className="size-3.5 shrink-0 rounded-full"
+            className="size-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.3)]"
             style={{ background: `conic-gradient(${s1}, ${s2}, ${s3}, ${s1})` }}
           />
-          <span className="max-[820px]:hidden">{palette.name}</span>
+          <span className="max-[900px]:hidden">{palette.name}</span>
         </button>
 
         <Segment<Source>
@@ -72,17 +73,18 @@ export function TopBar({ palette }: { palette: Palette }) {
           <button
             type="button"
             title="Mandala"
+            aria-label="Mandala"
             aria-haspopup="dialog"
             aria-expanded={picker === 'mandala'}
             onClick={() => setPicker(picker === 'mandala' ? null : 'mandala')}
-            className={cn(pill, picker === 'mandala' && 'bg-glass-strong')}
+            className={cn(pill, 'max-[820px]:size-[34px] max-[820px]:justify-center max-[820px]:p-0', picker === 'mandala' && 'bg-glass-strong')}
           >
-            <span className="size-4 flex-none overflow-hidden rounded-full" aria-hidden="true">
+            <span className="grid size-[18px] flex-none place-items-center overflow-hidden rounded-full text-ink" aria-hidden="true">
               {mandala === 'none'
-                ? <span className="block size-full rounded-full border border-glass-border" />
-                : <span className="block size-full scale-[.5]" dangerouslySetInnerHTML={{ __html: mandalaSvg(mandala) }} />}
+                ? <span className="block size-3.5 rounded-full border border-dashed border-ink-soft" />
+                : <span className="m-thumb m-thumb-sm block size-full" dangerouslySetInnerHTML={{ __html: mandalaSvg(mandala) }} />}
             </span>
-            <span className="max-[760px]:hidden">Mandala</span>
+            <span className="max-[820px]:hidden">Mandala</span>
           </button>
         )}
 
@@ -94,19 +96,19 @@ export function TopBar({ palette }: { palette: Palette }) {
         />
 
         <button type="button" title="History (H)" aria-label="History" onClick={() => setHistory(true)} className={iconButton(false)}>
-          <HistoryIcon className="size-[17px]" />
+          <HistoryIcon className="size-[16px]" />
         </button>
 
-        <button type="button" title="Clock only (T)" aria-label="Clock only" onClick={() => setClock(true)} className={cn(iconButton(false), 'max-[460px]:hidden')}>
-          <ClockIcon className="size-[17px]" />
+        <button type="button" title="Clock only (T)" aria-label="Clock only" onClick={() => setClock(true)} className={cn(iconButton(false), 'max-[640px]:hidden')}>
+          <ClockIcon className="size-[16px]" />
         </button>
 
         <button type="button" title="Settings (L)" aria-label="Settings" onClick={() => setSheet(true)} className={iconButton(false)}>
-          <SettingsIcon className="size-[17px]" />
+          <SettingsIcon className="size-[16px]" />
         </button>
 
-        <button type="button" title="Fullscreen (F)" aria-label="Toggle fullscreen" onClick={toggleFullscreen} className={iconButton(false)}>
-          <FullscreenIcon className="size-[17px]" />
+        <button type="button" title="Fullscreen (F)" aria-label="Toggle fullscreen" onClick={toggleFullscreen} className={cn(iconButton(false), 'max-[430px]:hidden')}>
+          <FullscreenIcon className="size-[16px]" />
         </button>
       </div>
     </header>
@@ -121,7 +123,7 @@ function Segment<T extends string>({ label, value, onChange, items }: {
   items: { id: T; label: string; Icon: (p: { className?: string }) => React.JSX.Element }[];
 }) {
   return (
-    <div role="group" aria-label={label} className="glass flex h-[38px] items-center rounded-full p-[3px]">
+    <div role="group" aria-label={label} className="glass flex h-[38px] shrink-0 items-center rounded-full p-[3px] max-[500px]:h-[34px] max-[500px]:p-[2px]">
       {items.map(({ id, label: text, Icon }) => (
         <button
           key={id}
@@ -131,12 +133,12 @@ function Segment<T extends string>({ label, value, onChange, items }: {
           aria-pressed={value === id}
           onClick={() => onChange(id)}
           className={cn(
-            'inline-flex h-full items-center gap-1.5 rounded-full px-2.5 text-[13px] transition-[background,color] duration-300',
-            value === id ? 'bg-ink text-bg' : 'hover:bg-glass-strong',
+            'inline-flex h-full items-center justify-center gap-1.5 rounded-full px-2.5 text-[13px] transition-[background,color] duration-300 max-[500px]:px-[7px]',
+            value === id ? 'bg-ink text-bg shadow-[0_1px_4px_rgba(0,0,0,.12)]' : 'hover:bg-glass-strong',
           )}
         >
-          <Icon className="size-[15px]" />
-          {value === id && <span className="whitespace-nowrap max-[760px]:hidden">{text}</span>}
+          <Icon className="size-[15px] max-[500px]:size-[14px]" />
+          {value === id && <span className="whitespace-nowrap max-[820px]:hidden">{text}</span>}
         </button>
       ))}
     </div>
@@ -144,10 +146,10 @@ function Segment<T extends string>({ label, value, onChange, items }: {
 }
 
 const pill =
-  'glass inline-flex h-[38px] items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] tracking-[.02em] transition-colors duration-300 hover:bg-glass-strong max-[460px]:px-[11px]';
+  'glass inline-flex h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] tracking-[.02em] transition-[background,transform] duration-300 hover:bg-glass-strong active:scale-[.96] max-[500px]:h-[34px] max-[500px]:px-2';
 
 const iconButton = (on: boolean) =>
   cn(
-    'glass grid size-[38px] shrink-0 place-items-center rounded-full transition-[background,transform] duration-300 hover:bg-glass-strong active:scale-[.94]',
+    'glass grid size-[38px] shrink-0 place-items-center rounded-full transition-[background,transform] duration-300 hover:bg-glass-strong active:scale-[.94] max-[500px]:size-[32px]',
     on && 'bg-glass-strong',
   );

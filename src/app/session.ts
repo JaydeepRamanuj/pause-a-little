@@ -1,9 +1,8 @@
 // The session controller, split by job. Components import from here; each part lives in its own file:
-//   timer.ts  the focus timer       sound.ts  tracks, music, ambient, tanpura
+//   timer.ts  the focus timer       sound.ts  tracks, music, ambient
 //   words.ts  lines and languages   stats.ts  the session log and totals
 //   ui.ts     toasts, zen, sheets and look settings
 
-import { setDroneKey } from "../audio/music";
 import { praharNow } from "../data/palettes";
 import { getState, setState } from "../lib/store";
 import { refreshStats } from "./stats";
@@ -23,7 +22,6 @@ export * from "./sleep";
 // ---------- start-up ----------
 
 export function boot() {
-  setDroneKey(getState().droneKey);
   setState({ prahar: praharNow() });
   refreshStats();
   setupMedia();

@@ -36,19 +36,20 @@ export function History() {
         aria-modal="true"
         aria-label="History"
         aria-hidden={!open}
+        inert={!open}
         initial={false}
-        animate={{ opacity: open ? 1 : 0, y: open ? 0 : 16 }}
-        transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
+        animate={{ opacity: open ? 1 : 0, y: open ? 0 : 14 }}
+        transition={{ duration: 0.38, ease: [0.4, 0, 0.2, 1] }}
         style={{ pointerEvents: open ? 'auto' : 'none' }}
-        className="fixed inset-x-3 bottom-3 top-[max(64px,calc(env(safe-area-inset-top)_+_56px))] z-10 mx-auto flex max-w-[860px] flex-col overflow-hidden rounded-3xl border border-glass-border sheet-surface shadow-[0_20px_60px_rgba(0,0,0,.18)] backdrop-blur-[24px] backdrop-saturate-[1.3]"
+        className="fixed inset-x-3 top-[max(64px,calc(env(safe-area-inset-top)_+_56px))] z-10 mx-auto flex max-h-[calc(100dvh_-_84px)] max-w-[860px] flex-col overflow-hidden rounded-3xl border border-glass-border sheet-surface shadow-[0_24px_64px_rgba(0,0,0,.18)] backdrop-blur-[24px] backdrop-saturate-[1.3]"
       >
-        <div className="themed-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pb-[22px] pt-5">
-          <div className="flex items-center justify-between">
-            <h2 className="m-0 font-display text-[22px] font-normal">History</h2>
-            <button type="button" aria-label="Close" onClick={() => setHistory(false)} className="glass grid size-9 place-items-center rounded-full hover:bg-glass-strong">
-              <CloseIcon className="size-4" />
-            </button>
-          </div>
+        <div className="flex shrink-0 items-center justify-between border-b border-glass-border/40 px-[18px] pb-3 pt-4">
+          <h2 className="m-0 font-display text-[22px] font-normal">History</h2>
+          <button type="button" aria-label="Close" onClick={() => setHistory(false)} className="glass grid size-9 place-items-center rounded-full transition-colors hover:bg-glass-strong">
+            <CloseIcon className="size-4" />
+          </button>
+        </div>
+        <div className="themed-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pb-[22px] pt-4">
           {open && <Body recs={recs} goal={goal} />}
         </div>
       </motion.section>
@@ -64,11 +65,12 @@ function Body({ recs, goal }: { recs: ReturnType<typeof loadSessions>; goal: num
   const moods = topItems(recs, r => r.mood);
   const raags = topItems(recs, r => r.mode === 'raag' ? r.track : null);
   const list = useMemo(() => [...recs].sort((a, b) => b.start - a.start).slice(0, 200), [recs]);
+  const sessionLabel = (n: number) => `${n} session${n === 1 ? '' : 's'}`;
 
   if (!recs.length) {
     return (
       <>
-        <p className="mt-8 text-center text-[13px] leading-relaxed text-ink-soft">
+        <p className="mt-2 rounded-2xl bg-glass px-4 py-5 text-center text-[13px] leading-relaxed text-ink-soft">
           Nothing here yet. Finish a focus session (or stop one after 5 minutes) and it will show up.
         </p>
         <DataSection />
@@ -79,10 +81,10 @@ function Body({ recs, goal }: { recs: ReturnType<typeof loadSessions>; goal: num
   return (
     <>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Card value={hm(week.min)} label="Last 7 days" sub={`${week.n} sessions`} />
-        <Card value={hm(month.min)} label="This month" sub={`${month.n} sessions`} />
+        <Card value={hm(week.min)} label="Last 7 days" sub={sessionLabel(week.n)} />
+        <Card value={hm(month.min)} label="This month" sub={sessionLabel(month.n)} />
         <Card value={`${best} day${best === 1 ? '' : 's'}`} label="Longest streak" />
-        <Card value={hm(totalMin(recs))} label="Kept in total" sub={`${recs.length} sessions`} />
+        <Card value={hm(totalMin(recs))} label="Kept in total" sub={sessionLabel(recs.length)} />
       </div>
 
       <Heading>This year</Heading>
@@ -138,7 +140,7 @@ function Heat({ recs, goal }: { recs: ReturnType<typeof loadSessions>; goal: num
   });
   return (
     <div>
-      <div ref={scroller} className="themed-scroll overflow-x-auto pb-1">
+      <div ref={scroller} className="themed-scroll overflow-x-auto px-1 pb-1">
         <div className="flex min-w-max gap-[3px]" role="img" aria-label="Focus minutes per day over the last year">
           {cols.map((c, i) => (
             <div key={i} className="flex flex-col gap-[3px]">

@@ -80,9 +80,6 @@ export interface State {
   mood: string;
   ambientVol: number;
   musicVol: number;
-  droneVol: number;
-  drone: boolean;
-  droneKey: number;
   musicMode: MusicMode;
   musicKey: string | null; // the track in the session
   musicChapter: number | null; // the chapter being played, if the track has chapters
@@ -158,9 +155,6 @@ export const initialState: State = {
   mood: load('drift:mood', 'drift'),
   ambientVol: load('drift:volume', 0.6),
   musicVol: load('raag:vol', 0.85),
-  droneVol: load('raag:dvol', 0.45),
-  drone: load('raag:drone', false),
-  droneKey: load('raag:key', 1),
   musicMode: load<MusicMode>('raag:mode', 'order'),
   musicKey: null,
   musicChapter: null,
@@ -246,9 +240,6 @@ export const persistKeys = {
   songVisual: 'drift:songVisual',
   ambientVol: 'drift:volume',
   musicVol: 'raag:vol',
-  droneVol: 'raag:dvol',
-  drone: 'raag:drone',
-  droneKey: 'raag:key',
   musicMode: 'raag:mode',
   lastTrack: 'raag:last',
   saved: 'raag:yt',

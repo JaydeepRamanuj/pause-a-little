@@ -1,6 +1,6 @@
 // Colour palettes. Values are copied from the two original rooms so every look is unchanged.
-// `raag` palettes come from the raag room: they get the mandala, the diya glow, the tanpura
-// strings and (when dark) the stars. Focus palettes are plain.
+// `raag` palettes come from the raag room: they get the mandala, the diya glow,
+// and (when dark) the stars. Focus palettes are plain.
 
 export interface Palette {
   id: string;

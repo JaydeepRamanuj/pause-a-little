@@ -1,6 +1,6 @@
 // The ambient layer mixer and the sleep timer, as pure functions (no audio, no store).
 
-export const LAYER_IDS = ['rain', 'ocean', 'bells', 'pads', 'tanpura'] as const;
+export const LAYER_IDS = ['rain', 'ocean', 'bells', 'pads'] as const;
 export type LayerId = (typeof LAYER_IDS)[number];
 export type LayerLevels = Record<LayerId, number>;
 
@@ -9,10 +9,9 @@ export const LAYER_NAMES: Record<LayerId, string> = {
   ocean: 'Ocean',
   bells: 'Bells',
   pads: 'Pads',
-  tanpura: 'Tanpura',
 };
 
-export const NO_LAYERS: LayerLevels = { rain: 0, ocean: 0, bells: 0, pads: 0, tanpura: 0 };
+export const NO_LAYERS: LayerLevels = { rain: 0, ocean: 0, bells: 0, pads: 0 };
 
 /** Clean up saved levels: unknown keys dropped, each value clamped to 0..1. */
 export function normalizeLayers(raw: unknown): LayerLevels {
